@@ -1,0 +1,12 @@
+build/
+build.log
+installer/
+gumroad/
+JUCE/
+*.log
+.DS_Store
+# signing/notarisation details never go in this repository
+*.env
+*.p12
+*.cer
+*.mobileprovision
