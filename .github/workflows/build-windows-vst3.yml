@@ -1,0 +1,36 @@
+name: Build Windows VST3
+
+on:
+  push:
+    branches: [ release-1.0.0 ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Configure
+        run: cmake -S . -B build -A x64 -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build VST3
+        run: cmake --build build --config Release --target KnightDrum_VST3 --parallel
+
+      - name: pluginval (strictness 10)
+        continue-on-error: true
+        shell: bash
+        run: |
+          V=$(find build -type d -name KnightDrum.vst3 | head -1)
+          curl -sSL -o pv.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip
+          7z x pv.zip -y > /dev/null
+          ./pluginval.exe --strictness-level 10 --validate-in-process --skip-gui-tests "$V"
+
+      - name: Upload
+        uses: actions/upload-artifact@v5
+        with:
+          name: KnightDrum-1.0.0-windows-x64-vst3
+          path: build/KnightDrum_artefacts/Release/VST3/
